@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#8B1A1A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pandit App" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="icons/favicon.png" />
+  <title>Pandit Booking App</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Noto+Serif:wght@400;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --maroon: #8B1A1A;
+      --maroon2: #C0392B;
+      --gold: #FFD700;
+      --gold2: #FFA500;
+      --bg: #1a0a00;
+      --bg2: #2d1000;
+      --text: #f5e6c8;
+      --text2: rgba(245,230,200,0.65);
+      --card: rgba(255,255,255,0.06);
+      --border: rgba(255,215,0,0.18);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Serif', Georgia, serif;
+      overflow: hidden;
+    }
+
+    #app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(160deg, #1a0a00 0%, #3d1500 50%, #1a0a00 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative mandala bg */
+    #app::before {
+      content: '';
+      position: absolute;
+      top: -100px; right: -100px;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,140,0,0.07) 0%, transparent 70%);
+      border: 1px solid rgba(255,180,0,0.08);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(135deg, #6b0f0f 0%, #a82020 50%, #6b0f0f 100%);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+      position: relative; z-index: 10;
+      flex-shrink: 0;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-logo { width: 42px; height: 42px; border-radius: 50%; border: 2px solid rgba(255,215,0,0.5); }
+    .header-title { font-size: 17px; font-weight: bold; color: var(--gold); letter-spacing: 0.5px; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+    .header-sub { font-size: 10px; color: rgba(255,215,0,0.65); margin-top: 2px; }
+    .om { font-size: 30px; filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); }
+
+    /* ===== SCREENS ===== */
+    .screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+    .screen.active { display: flex; }
+
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 90px;
+      position: relative; z-index: 5;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scroll-body::-webkit-scrollbar { display: none; }
+
+    /* ===== SECTION TITLE ===== */
+    .sec-title {
+      font-size: 11px; font-weight: bold;
+      color: var(--gold); letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin: 18px 0 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sec-line { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,215,0,0.3), transparent); }
+
+    /* ===== HERO BANNER ===== */
+    .hero {
+      background: linear-gradient(135deg, rgba(192,57,43,0.35), rgba(139,26,26,0.35));
+      border: 1px solid rgba(255,215,0,0.2);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .hero-title { font-size: 13px; color: var(--gold); font-weight: bold; margin-bottom: 4px; }
+    .hero-sub { font-size: 11px; color: var(--text2); }
+
+    /* ===== RITUAL GRID ===== */
+    .ritual-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px; margin-bottom: 4px;
+    }
+    .ritual-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .ritual-card.selected {
+      background: linear-gradient(135deg, var(--maroon), var(--maroon2));
+      border-color: var(--gold);
+      transform: scale(1.05);
+    }
+    .ritual-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+    .ritual-name { font-size: 10px; color: var(--text); font-weight: 600; }
+
+    /* ===== TABS ===== */
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tab {
+      padding: 6px 16px; border-radius: 20px;
+      border: none; cursor: pointer;
+      font-size: 12px; font-weight: bold;
+      font-family: inherit;
+      background: rgba(255,255,255,0.07);
+      color: rgba(255,215,0,0.55);
+      transition: all 0.2s;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, var(--maroon2), var(--maroon));
+      color: var(--gold);
+    }
+
+    /* ===== PANDIT CARD ===== */
+    .pandit-card {
+      background: linear-gradient(135deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .pandit-card:active { transform: scale(0.98); }
+    .pandit-top { display: flex; align-items: center; gap: 11px; margin-bottom: 10px; }
+    .avatar {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--maroon), var(--maroon2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      border: 2px solid rgba(255,215,0,0.35);
+      flex-shrink: 0;
+    }
+    .pandit-info { flex: 1; }
+    .pandit-name { font-size: 14px; font-weight: bold; color: var(--gold); }
+    .pandit-spec { font-size: 11px; color: var(--text2); margin-top: 2px; }
+    .pandit-price { text-align: right; }
+    .price-val { font-size: 15px; font-weight: bold; color: var(--gold); }
+    .price-lbl { font-size: 9px; color: var(--text2); }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge {
+      font-size: 10px; padding: 3px 8px; border-radius: 10px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,215,0,0.12);
+      color: var(--text);
+    }
+    .badge.avail { background: rgba(39,174,96,0.18); border-color: rgba(46,204,113,0.3); color: #2ecc71; }
+    .badge.busy { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); color: rgba(245,230,200,0.3); }
+    .langs { font-size: 10px; color: var(--text2); margin-top: 6px; }
+    .book-btn {
+      margin-top: 10px; width: 100%;
+      padding: 10px; border-radius: 10px; border: none;
+      font-size: 13px; font-weight: bold; letter-spacing: 0.5px;
+      font-family: inherit; cursor: pointer; transition: all 0.2s;
+    }
+    .book-btn.avail {
+      background: linear-gradient(135deg, var(--maroon2), var(--maroon));
+      color: var(--gold);
+    }
+    .book-btn.busy {
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,215,0,0.25);
+      cursor: not-allowed;
+    }
+
+    /* ===== BOOKING SCREEN ===== */
+    .back-btn {
+      background: none; border: none;
+      color: var(--gold); font-size: 22px;
+      cursor: pointer; padding: 0; line-height: 1;
+    }
+    .bcard {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .flabel {
+      font-size: 10px; color: rgba(255,215,0,0.65);
+      letter-spacing: 1.5px; text-transform: uppercase;
+      display: block; margin-bottom: 6px;
+    }
+    .finput {
+      width: 100%;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,215,0,0.22);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px; font-family: inherit;
+      outline: none; margin-bottom: 10px;
+      -webkit-appearance: none;
+    }
+    .finput:focus { border-color: rgba(255,215,0,0.5); }
+    .row2 { display: flex; gap: 10px; }
+    .row2 > div { flex: 1; }
+    .ritual-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 6px 12px; border-radius: 20px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text); font-size: 11px;
+      cursor: pointer; font-family: inherit;
+      transition: all 0.2s;
+    }
+    .chip.sel {
+      border-color: var(--gold);
+      background: rgba(192,57,43,0.35);
+    }
+    .confirm-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, var(--maroon2), var(--maroon));
+      color: var(--gold); font-size: 14px; font-weight: bold;
+      letter-spacing: 0.5px; font-family: inherit; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(192,57,43,0.4);
+      transition: all 0.2s;
+    }
+    .confirm-btn:active { transform: scale(0.98); }
+    .confirm-btn:disabled { opacity: 0.6; }
+
+    /* Pandit summary in booking */
+    .p-summary { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .p-sum-info { flex: 1; }
+    .p-sum-price { font-size: 18px; font-weight: bold; color: var(--gold); }
+    .p-sum-plbl { font-size: 10px; color: var(--text2); }
+
+    /* ===== CONFIRMATION ===== */
+    .conf-screen {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 28px;
+    }
+    .conf-icon { font-size: 72px; margin-bottom: 16px; animation: pop 0.5s ease; }
+    @keyframes pop { 0%{transform:scale(0)} 70%{transform:scale(1.15)} 100%{transform:scale(1)} }
+    .conf-title { font-size: 22px; color: var(--gold); font-weight: bold; margin-bottom: 8px; }
+    .conf-sub { font-size: 13px; color: var(--text2); line-height: 1.65; margin-bottom: 22px; }
+    .ref-box {
+      background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.28);
+      border-radius: 12px; padding: 12px 28px; margin-bottom: 22px;
+    }
+    .ref-lbl { font-size: 10px; color: rgba(255,215,0,0.6); letter-spacing: 1.5px; text-transform: uppercase; }
+    .ref-num { font-size: 22px; font-weight: bold; color: var(--gold); margin-top: 4px; }
+    .home-btn {
+      padding: 13px 36px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, var(--maroon2), var(--maroon));
+      color: var(--gold); font-size: 14px; font-weight: bold;
+      font-family: inherit; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(192,57,43,0.35);
+    }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(0deg, #1a0a00 55%, transparent);
+      padding: 12px 10px 22px;
+      display: flex; justify-content: space-around;
+      z-index: 100; flex-shrink: 0;
+    }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      background: none; border: none; cursor: pointer;
+      color: rgba(245,230,200,0.38); font-size: 10px;
+      font-family: inherit; padding: 4px 10px;
+      transition: all 0.2s; border-radius: 10px;
+    }
+    .nav-btn.active { color: var(--gold); }
+    .nav-icon { font-size: 20px; }
+
+    /* ===== INSTALL TOAST ===== */
+    #install-toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--maroon2), var(--maroon));
+      border: 1px solid rgba(255,215,0,0.4);
+      color: var(--gold); padding: 12px 20px;
+      border-radius: 14px; font-size: 13px; font-weight: bold;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      z-index: 9999; cursor: pointer;
+      display: none; white-space: nowrap;
+      animation: slideUp 0.4s ease;
+    }
+    @keyframes slideUp { from{opacity:0;transform:translateX(-50%) translateY(20px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <img src="icons/icon-192.png" class="header-logo" alt="Pandit" />
+      <div>
+        <div class="header-title">🪔 Pandit Booking App</div>
+        <div class="header-sub">Har Puja, Har Parv — Hamare Saath</div>
+      </div>
+    </div>
+    <span class="om">ॐ</span>
+  </div>
+
+  <!-- ===== HOME SCREEN ===== -->
+  <div class="screen active" id="screen-home">
+    <div class="scroll-body">
+
+      <div class="hero">
+        <div class="hero-title">🕉️ Shubh Muhurt Par Karein Booking</div>
+        <div class="hero-sub">Varanasi · Haridwar · Delhi · Mumbai ke vidwan pandits</div>
+      </div>
+
+      <div class="sec-title">Puja Chunein <div class="sec-line"></div></div>
+      <div class="ritual-grid" id="ritual-grid"></div>
+
+      <div class="sec-title">Pandits <div class="sec-line"></div></div>
+      <div class="tabs">
+        <button class="tab active" onclick="filterPandits('all',this)">Sabhi</button>
+        <button class="tab" onclick="filterPandits('avail',this)">Uplabdh</button>
+      </div>
+      <div id="pandit-list"></div>
+
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn active"><span class="nav-icon">🏠</span>Home</button>
+      <button class="nav-btn"><span class="nav-icon">🔍</span>Dhundhein</button>
+      <button class="nav-btn"><span class="nav-icon">📅</span>Bookings</button>
+      <button class="nav-btn"><span class="nav-icon">👤</span>Profile</button>
+    </div>
+  </div>
+
+  <!-- ===== BOOKING SCREEN ===== -->
+  <div class="screen" id="screen-booking">
+    <div class="scroll-body">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <button class="back-btn" onclick="showScreen('home')">←</button>
+        <div>
+          <div style="font-size:16px;font-weight:bold;color:var(--gold)">Booking</div>
+          <div id="book-pandit-name" style="font-size:11px;color:var(--text2)"></div>
+        </div>
+      </div>
+
+      <!-- Pandit Summary -->
+      <div class="bcard">
+        <div class="p-summary">
+          <div class="avatar" id="book-avatar" style="font-size:24px"></div>
+          <div class="p-sum-info">
+            <div class="pandit-name" id="book-name2"></div>
+            <div class="pandit-spec" id="book-spec"></div>
+            <div style="margin-top:5px" id="book-badges"></div>
+          </div>
+          <div>
+            <div class="p-sum-price" id="book-price"></div>
+            <div class="p-sum-plbl">dakshina</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ritual Select -->
+      <div class="bcard">
+        <label class="flabel">Puja / Ritual Chunein</label>
+        <div class="ritual-chips" id="ritual-chips"></div>
+      </div>
+
+      <!-- Form -->
+      <div class="bcard">
+        <label class="flabel">Aapka Naam</label>
+        <input class="finput" id="f-name" type="text" placeholder="Poora naam likhein..." />
+        <label class="flabel">Mobile Number</label>
+        <input class="finput" id="f-phone" type="tel" placeholder="+91 XXXXX XXXXX" />
+        <div class="row2">
+          <div>
+            <label class="flabel">Tarikh (Date)</label>
+            <input class="finput" id="f-date" type="date" />
+          </div>
+          <div>
+            <label class="flabel">Samay (Time)</label>
+            <input class="finput" id="f-time" type="time" />
+          </div>
+        </div>
+        <label class="flabel">Address</label>
+        <input class="finput" id="f-addr" type="text" placeholder="Ghar ka address..." />
+      </div>
+
+      <button class="confirm-btn" id="confirm-btn" onclick="confirmBooking()">
+        🙏 Booking Confirm Karein
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== CONFIRMATION SCREEN ===== -->
+  <div class="screen" id="screen-confirm">
+    <div class="conf-screen">
+      <div class="conf-icon">✅</div>
+      <div class="conf-title">Booking Ho Gayi!</div>
+      <div class="conf-sub" id="conf-msg">
+        Aapki booking confirm ho gayi hai.
+      </div>
+      <div class="ref-box">
+        <div class="ref-lbl">Booking Reference</div>
+        <div class="ref-num" id="ref-num">PB000000</div>
+      </div>
+      <button class="home-btn" onclick="goHome()">🏠 Home Par Jaayein</button>
+    </div>
+  </div>
+
+  <!-- Install Toast -->
+  <div id="install-toast" onclick="installApp()">
+    📲 Home Screen Par Install Karein
+  </div>
+
+</div>
+
+<script>
+const PANDITS = [
+  { id:1, name:"Pt. Ramesh Sharma", spec:"Vivah & Griha Pravesh", rating:4.9, exp:"15 saal", loc:"Delhi", price:"₹2,100", icon:"🙏", avail:true, langs:"Hindi, Sanskrit" },
+  { id:2, name:"Pt. Suresh Mishra", spec:"Satyanarayan Katha", rating:4.8, exp:"20 saal", loc:"Mumbai", price:"₹1,500", icon:"☀️", avail:true, langs:"Hindi, Marathi" },
+  { id:3, name:"Pt. Dinesh Tiwari", spec:"Mundan & Namkaran", rating:4.7, exp:"10 saal", loc:"Varanasi", price:"₹1,800", icon:"🔱", avail:false, langs:"Hindi, Sanskrit" },
+  { id:4, name:"Pt. Hari Om Pandey", spec:"Pitra Dosh Shanti", rating:5.0, exp:"25 saal", loc:"Haridwar", price:"₹3,500", icon:"🕉️", avail:true, langs:"Hindi, Sanskrit" },
+  { id:5, name:"Pt. Gopal Dubey", spec:"Navgraha Puja", rating:4.6, exp:"12 saal", loc:"Prayagraj", price:"₹2,500", icon:"⭐", avail:true, langs:"Hindi, Awadhi" },
+];
+
+const RITUALS = [
+  {icon:"💍",name:"Vivah"},{icon:"🏠",name:"Griha Pravesh"},
+  {icon:"✂️",name:"Mundan"},{icon:"👶",name:"Namkaran"},
+  {icon:"📖",name:"Satyanarayan"},{icon:"🌸",name:"Navratri"},
+  {icon:"🕯️",name:"Shradh"},{icon:"⭐",name:"Kundali"},
+];
+
+let selRitual = null;
+let selPandit = null;
+let selChip = null;
+let deferredPrompt = null;
+
+// ---- INIT ----
+function init() {
+  renderRituals();
+  renderPandits(PANDITS);
+  renderChips();
+}
+
+function renderRituals() {
+  const g = document.getElementById('ritual-grid');
+  g.innerHTML = RITUALS.map(r => `
+    <div class="ritual-card" onclick="selectRitual('${r.name}',this)">
+      <span class="ritual-icon">${r.icon}</span>
+      <span class="ritual-name">${r.name}</span>
+    </div>
+  `).join('');
+}
+
+function selectRitual(name, el) {
+  selRitual = selRitual === name ? null : name;
+  document.querySelectorAll('.ritual-card').forEach(c => c.classList.remove('selected'));
+  if(selRitual) el.classList.add('selected');
+}
+
+function renderPandits(list) {
+  const el = document.getElementById('pandit-list');
+  el.innerHTML = list.map(p => `
+    <div class="pandit-card">
+      <div class="pandit-top">
+        <div class="avatar">${p.icon}</div>
+        <div class="pandit-info">
+          <div class="pandit-name">${p.name}</div>
+          <div class="pandit-spec">${p.spec}</div>
+        </div>
+        <div class="pandit-price">
+          <div class="price-val">${p.price}</div>
+          <div class="price-lbl">dakshina</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge">⭐ ${p.rating}</span>
+        <span class="badge">🕰️ ${p.exp}</span>
+        <span class="badge">📍 ${p.loc}</span>
+        <span class="badge ${p.avail?'avail':'busy'}">${p.avail?'● Uplabdh':'○ Busy'}</span>
+      </div>
+      <div class="langs">🗣️ ${p.langs}</div>
+      <button class="book-btn ${p.avail?'avail':'busy'}"
+        ${p.avail ? `onclick="openBooking(${p.id})"` : 'disabled'}>
+        ${p.avail ? '📅 Abhi Book Karein' : '⛔ Abhi Uplabdh Nahi'}
+      </button>
+    </div>
+  `).join('');
+}
+
+function filterPandits(type, btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderPandits(type==='avail' ? PANDITS.filter(p=>p.avail) : PANDITS);
+}
+
+function renderChips() {
+  const el = document.getElementById('ritual-chips');
+  el.innerHTML = RITUALS.map(r => `
+    <button class="chip${selRitual===r.name?' sel':''}" onclick="selectChip('${r.name}',this)">
+      ${r.icon} ${r.name}
+    </button>
+  `).join('');
+}
+
+function selectChip(name, el) {
+  selRitual = name;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// ---- BOOKING ----
+function openBooking(id) {
+  selPandit = PANDITS.find(p=>p.id===id);
+  document.getElementById('book-pandit-name').textContent = selPandit.name;
+  document.getElementById('book-avatar').textContent = selPandit.icon;
+  document.getElementById('book-name2').textContent = selPandit.name;
+  document.getElementById('book-spec').textContent = selPandit.spec;
+  document.getElementById('book-price').textContent = selPandit.price;
+  document.getElementById('book-badges').innerHTML = `
+    <span class="badge">⭐ ${selPandit.rating}</span>
+    <span class="badge">📍 ${selPandit.loc}</span>
+  `;
+  renderChips();
+  if(selRitual) {
+    document.querySelectorAll('.chip').forEach(c=>{
+      if(c.textContent.includes(selRitual)) c.classList.add('sel');
+    });
+  }
+  showScreen('booking');
+}
+
+function confirmBooking() {
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const date = document.getElementById('f-date').value;
+  const time = document.getElementById('f-time').value;
+
+  if(!name || !phone || !date || !time) {
+    alert('Kripya sabhi zaroori fields bharein (naam, phone, date, samay)');
+    return;
+  }
+
+  const btn = document.getElementById('confirm-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Processing...';
+
+  setTimeout(() => {
+    const ref = 'PB' + Math.floor(100000 + Math.random()*900000);
+    const d = new Date(date);
+    const dateStr = d.toLocaleDateString('hi-IN', {day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('ref-num').textContent = ref;
+    document.getElementById('conf-msg').innerHTML =
+      `<b>${selPandit?.name || 'Pandit ji'}</b> aapke <b>${selRitual||'puja'}</b> ke liye<br>
+       <b>${dateStr}</b> ko <b>${time}</b> baje uplabdh rahenge.<br><br>
+       Aapke number <b>${phone}</b> par SMS bheja jaayega.`;
+    showScreen('confirm');
+    btn.disabled = false;
+    btn.textContent = '🙏 Booking Confirm Karein';
+  }, 1200);
+}
+
+// ---- NAVIGATION ----
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-phone').value = '';
+  document.getElementById('f-date').value = '';
+  document.getElementById('f-time').value = '';
+  document.getElementById('f-addr').value = '';
+  selPandit = null;
+  showScreen('home');
+}
+
+// ---- PWA INSTALL ----
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const toast = document.getElementById('install-toast');
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 8000);
+});
+
+function installApp() {
+  if(deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(r => {
+      deferredPrompt = null;
+      document.getElementById('install-toast').style.display = 'none';
+    });
+  }
+}
+
+// ---- SERVICE WORKER ----
+if('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(() => {
+    console.log('SW registered ✓');
+  });
+}
+
+init();
+</script>
+</body>
+</html>
